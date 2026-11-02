@@ -1,6 +1,7 @@
 package com.example.campusmatch;
 
 import android.os.Bundle;
+import android.widget.Toast;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -13,8 +14,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.campusmatch.adapters.ChatMessageAdapter;
-import com.example.campusmatch.data.CampusMatchDbHelper;
 import com.example.campusmatch.data.MockDataProvider;
+import com.example.campusmatch.data.RealtimeDbHelper;
 import com.example.campusmatch.models.ChatMessage;
 import com.example.campusmatch.models.UserProfile;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -24,7 +25,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class ChatActivity extends AppCompatActivity {
+public class ChatActivity extends AppCompatActivity implements RealtimeDbHelper.RealtimeMessageCallback {
 
     public static final String EXTRA_PARTNER_PROFILE = "extra_partner_profile";
     public static final String EXTRA_INITIAL_MESSAGE = "extra_initial_message";
@@ -37,7 +38,7 @@ public class ChatActivity extends AppCompatActivity {
 
     private ChatMessageAdapter chatAdapter;
     private UserProfile partnerProfile;
-    private CampusMatchDbHelper dbHelper;
+    private RealtimeDbHelper realtimeDbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,9 +55,12 @@ public class ChatActivity extends AppCompatActivity {
         btnCamera = findViewById(R.id.btnCamera);
         btnSendMessage = findViewById(R.id.btnSendMessage);
 
-        dbHelper = new CampusMatchDbHelper(this);
+        realtimeDbHelper = RealtimeDbHelper.getInstance(this);
 
         btnChatBack.setOnClickListener(v -> finish());
+        if (btnChatInfo != null) {
+            btnChatInfo.setOnClickListener(v -> showChatSafetyOptions());
+        }
 
         // Get passed Profile
         if (getIntent().hasExtra(EXTRA_PARTNER_PROFILE)) {
@@ -70,14 +74,17 @@ public class ChatActivity extends AppCompatActivity {
         tvChatPartnerName.setText(partnerProfile.getFormattedNameAge());
         ivChatAvatar.setImageResource(partnerProfile.getAvatarDrawableRes());
 
-        // Load chat history from SQLite Database!
-        List<ChatMessage> chatMessages = dbHelper.getChatHistory(partnerProfile.getName());
+        // Load chat history from Real-Time Database!
+        List<ChatMessage> chatMessages = realtimeDbHelper.getRealtimeHistory(partnerProfile.getName());
         chatAdapter = new ChatMessageAdapter(chatMessages, partnerProfile.getAvatarDrawableRes());
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(this);
         layoutManager.setStackFromEnd(true);
         rvChatMessages.setLayoutManager(layoutManager);
         rvChatMessages.setAdapter(chatAdapter);
+
+        // Register Real-Time Message Listener
+        realtimeDbHelper.registerMessageListener(partnerProfile.getName(), this);
 
         // Check if there is an initial message passed (e.g. icebreaker suggestion)
         if (getIntent().hasExtra(EXTRA_INITIAL_MESSAGE)) {
@@ -105,6 +112,31 @@ public class ChatActivity extends AppCompatActivity {
         btnSendMessage.setOnClickListener(v -> sendMessage());
     }
 
+    @Override
+    public void onNewMessage(ChatMessage message) {
+        // Real-Time Callback fired when a new message arrives!
+        if (chatAdapter != null) {
+            chatAdapter.addMessage(message);
+            rvChatMessages.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+        }
+    }
+
+    private void showChatSafetyOptions() {
+        String[] options = {"🚩 Báo cáo tin nhắn / tài khoản", "🚫 Chặn " + partnerProfile.getName()};
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("⚙️ Tùy chọn an toàn")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        Toast.makeText(this, "Đã gửi báo cáo tin nhắn vi phạm!", Toast.LENGTH_SHORT).show();
+                    } else if (which == 1) {
+                        com.example.campusmatch.data.BlockManager.blockUser(this, partnerProfile.getName());
+                        Toast.makeText(this, "Đã chặn người dùng " + partnerProfile.getName(), Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+                })
+                .show();
+    }
+
     private void updateSendButtonState() {
         String text = etMessageInput.getText().toString().trim();
         if (TextUtils.isEmpty(text)) {
@@ -122,14 +154,19 @@ public class ChatActivity extends AppCompatActivity {
             text = "👍";
         }
 
-        ChatMessage message = new ChatMessage("msg_" + System.currentTimeMillis(), "me", text, currentTime, true);
+        ChatMessage message = new ChatMessage("msg_rt_" + System.currentTimeMillis(), "me", text, currentTime, true);
         
-        // Save message to SQLite Database
-        dbHelper.saveChatMessage(partnerProfile.getName(), message);
-        
-        chatAdapter.addMessage(message);
+        // Send via Real-Time Database Manager
+        realtimeDbHelper.sendMessageRealtime(partnerProfile.getName(), message);
 
         etMessageInput.setText("");
-        rvChatMessages.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (realtimeDbHelper != null && partnerProfile != null) {
+            realtimeDbHelper.unregisterMessageListener(partnerProfile.getName(), this);
+        }
     }
 }

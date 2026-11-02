@@ -102,6 +102,10 @@ public class DiscoveryFragment extends Fragment {
         filteredProfiles.clear();
 
         for (UserProfile profile : allProfiles) {
+            // Exclude blocked users
+            if (com.example.campusmatch.data.BlockManager.isUserBlocked(getContext(), profile.getName())) {
+                continue;
+            }
             boolean matchInterest = selectedInterest.equals("Tất cả");
             if (!matchInterest && profile.getInterests() != null) {
                 for (String interest : profile.getInterests()) {
@@ -194,7 +198,7 @@ public class DiscoveryFragment extends Fragment {
     }
 
     private void displayCurrentProfile() {
-        if (filteredProfiles == null || filteredProfiles.isEmpty()) {
+        if (filteredProfiles == null || filteredProfiles.isEmpty() || currentProfileIndex >= filteredProfiles.size()) {
             if (cardProfile != null) cardProfile.setVisibility(View.GONE);
             if (layoutMinimalInfo != null) layoutMinimalInfo.setVisibility(View.GONE);
             if (layoutEmptyState != null) layoutEmptyState.setVisibility(View.VISIBLE);
@@ -204,10 +208,6 @@ public class DiscoveryFragment extends Fragment {
         if (cardProfile != null) cardProfile.setVisibility(View.VISIBLE);
         if (layoutMinimalInfo != null) layoutMinimalInfo.setVisibility(View.VISIBLE);
         if (layoutEmptyState != null) layoutEmptyState.setVisibility(View.GONE);
-
-        if (currentProfileIndex >= filteredProfiles.size()) {
-            currentProfileIndex = 0; // Loop
-        }
 
         UserProfile profile = filteredProfiles.get(currentProfileIndex);
         currentPhotoIndex = 0;

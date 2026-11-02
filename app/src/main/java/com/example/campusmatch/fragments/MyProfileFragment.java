@@ -112,13 +112,20 @@ public class MyProfileFragment extends Fragment {
         }
 
         btnLogout.setOnClickListener(v -> {
-            sessionManager.logout();
-            Toast.makeText(getContext(), "Đã đăng xuất tài khoản", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(getActivity(), LoginActivity.class);
-            startActivity(intent);
-            if (getActivity() != null) {
-                getActivity().finish();
-            }
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Xác nhận đăng xuất")
+                    .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?")
+                    .setPositiveButton("Đăng xuất", (dialog, which) -> {
+                        sessionManager.logout();
+                        Toast.makeText(getContext(), "Đã đăng xuất tài khoản", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(getActivity(), LoginActivity.class);
+                        startActivity(intent);
+                        if (getActivity() != null) {
+                            getActivity().finish();
+                        }
+                    })
+                    .setNegativeButton("Hủy", null)
+                    .show();
         });
 
         View.OnClickListener pickPhotoClickListener = v -> {

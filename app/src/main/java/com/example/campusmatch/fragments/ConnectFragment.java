@@ -40,6 +40,17 @@ public class ConnectFragment extends Fragment {
 
         pendingLikesList = MockDataProvider.getSamplePendingLikes();
 
+        // Exclude blocked users
+        if (pendingLikesList != null && getContext() != null) {
+            java.util.Iterator<UserProfile> it = pendingLikesList.iterator();
+            while (it.hasNext()) {
+                UserProfile profile = it.next();
+                if (com.example.campusmatch.data.BlockManager.isUserBlocked(getContext(), profile.getName())) {
+                    it.remove();
+                }
+            }
+        }
+
         setupRecyclerView();
 
         return view;

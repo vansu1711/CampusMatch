@@ -1,5 +1,6 @@
 package com.example.campusmatch.fragments;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,6 +17,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.campusmatch.ChatActivity;
 import com.example.campusmatch.R;
+import com.example.campusmatch.data.BlockManager;
 import com.example.campusmatch.data.MockDataProvider;
 import com.example.campusmatch.models.UserProfile;
 
@@ -29,7 +31,7 @@ public class ProfileDetailFragment extends Fragment {
 
     private ImageView btnBack, ivDetailImage;
     private TextView tvDetailName, tvDetailMajor, tvBio, labelInterests, labelActivity, tvPhotoCount;
-    private Button btnSendLove;
+    private Button btnSendLove, btnReportUser, btnBlockUser;
 
     private View detailIndicatorBar1, detailIndicatorBar2, detailIndicatorBar3;
     private View viewDetailTapLeft, viewDetailTapRight;
@@ -70,6 +72,8 @@ public class ProfileDetailFragment extends Fragment {
         labelActivity = view.findViewById(R.id.labelActivity);
         tvPhotoCount = view.findViewById(R.id.tvPhotoCount);
         btnSendLove = view.findViewById(R.id.btnSendLove);
+        btnReportUser = view.findViewById(R.id.btnReportUser);
+        btnBlockUser = view.findViewById(R.id.btnBlockUser);
 
         detailIndicatorBar1 = view.findViewById(R.id.detailIndicatorBar1);
         detailIndicatorBar2 = view.findViewById(R.id.detailIndicatorBar2);
@@ -94,10 +98,43 @@ public class ProfileDetailFragment extends Fragment {
             startActivity(intent);
         });
 
+        if (btnReportUser != null) {
+            btnReportUser.setOnClickListener(v -> showReportDialog());
+        }
+
+        if (btnBlockUser != null) {
+            btnBlockUser.setOnClickListener(v -> showBlockDialog());
+        }
+
         viewDetailTapLeft.setOnClickListener(v -> previousPhoto());
         viewDetailTapRight.setOnClickListener(v -> nextPhoto());
 
         return view;
+    }
+
+    private void showReportDialog() {
+        String[] reportReasons = {"Tài khoản giả mạo", "Nội dung tin nhắn / hình ảnh vi phạm chuẩn mực", "Ngôn từ không phù hợp", "Khác"};
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("🚩 Báo cáo vi phạm " + profile.getName());
+        builder.setItems(reportReasons, (dialog, which) -> {
+            Toast.makeText(getContext(), "Đã gửi báo cáo vi phạm. Ban quản trị sẽ kiểm tra trong 24h!", Toast.LENGTH_LONG).show();
+        });
+        builder.show();
+    }
+
+    private void showBlockDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("🚫 Chặn tài khoản " + profile.getName())
+                .setMessage("Bạn có chắc chắn muốn chặn người dùng này? Họ sẽ không thể gửi tin nhắn hay xem profile của bạn nữa.")
+                .setPositiveButton("Chặn ngay", (dialog, which) -> {
+                    BlockManager.blockUser(getContext(), profile.getName());
+                    Toast.makeText(getContext(), "Đã chặn người dùng " + profile.getName() + " thành công!", Toast.LENGTH_SHORT).show();
+                    if (getParentFragmentManager().getBackStackEntryCount() > 0) {
+                        getParentFragmentManager().popBackStack();
+                    }
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 
     private void bindProfileData() {

@@ -120,18 +120,29 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
 
-                // Lưu tài khoản vào SQLite Database
+                // 1. Đăng ký trực tuyến trên Firebase Cloud Auth
+                com.example.campusmatch.data.FirebaseRepository.getInstance().registerUserOnline(username, password, new com.example.campusmatch.data.FirebaseRepository.AuthCallback() {
+                    @Override
+                    public void onSuccess(String message) {
+                        Toast.makeText(RegisterActivity.this, "☁️ " + message, Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        // Fallback message
+                    }
+                });
+
+                // 2. Lưu tài khoản vào SQLite Database Local
                 com.example.campusmatch.data.CampusMatchDbHelper dbHelper = new com.example.campusmatch.data.CampusMatchDbHelper(RegisterActivity.this);
                 dbHelper.registerUser(username, password);
 
-                // Lưu thông tin tài khoản vừa tạo vào bộ nhớ tạm cầu nối dữ liệu
+                // 3. Lưu thông tin tài khoản vừa tạo vào bộ nhớ tạm cầu nối dữ liệu
                 UserDataBridge.registeredUsername = username;
                 UserDataBridge.registeredPassword = password;
 
-                // Hiển thị thông báo thành công chuẩn yêu cầu của bạn
                 Toast.makeText(RegisterActivity.this, "Bạn đã tạo tài khoản thành công !", Toast.LENGTH_SHORT).show();
                 
-                // Quay về trang đăng nhập
                 Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
                 startActivity(intent);
                 finish();

@@ -101,6 +101,19 @@ public class LoginActivity extends AppCompatActivity {
                     return;
                 }
 
+                // Đăng nhập trực tuyến trên Firebase Auth Cloud
+                com.example.campusmatch.data.FirebaseRepository.getInstance().loginUserOnline(username, password, new com.example.campusmatch.data.FirebaseRepository.AuthCallback() {
+                    @Override
+                    public void onSuccess(String message) {
+                        Toast.makeText(LoginActivity.this, "☁️ Đã xác thực Firebase Cloud!", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        // Fallback online error
+                    }
+                });
+
                 // Lưu phiên đăng nhập
                 SessionManager session = new SessionManager(LoginActivity.this);
                 session.createLoginSession(username);

@@ -209,13 +209,52 @@
             android:id="@+id/btnSendLove"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_margin="20dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
             android:background="@drawable/bg_brand_gradient"
-            android:text="💖 Gửi lời thích"
+            android:text="Gửi lời thích"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textStyle="bold"
             app:layout_constraintTop_toBottomOf="@id/labelActivity"/>
+
+        <!-- Safety Row (Block & Report Buttons) -->
+        <LinearLayout
+            android:id="@+id/layoutSafetyRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            app:layout_constraintTop_toBottomOf="@id/btnSendLove">
+
+            <Button
+                android:id="@+id/btnReportUser"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:text="Báo cáo"
+                android:textAllCaps="false"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:background="@drawable/bg_white_rounded"
+                android:elevation="1dp"/>
+
+            <Button
+                android:id="@+id/btnBlockUser"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:text="Chặn tài khoản"
+                android:textAllCaps="false"
+                android:textColor="#FF3B30"
+                android:textSize="13sp"
+                android:background="@drawable/bg_white_rounded"
+                android:elevation="1dp"/>
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>
