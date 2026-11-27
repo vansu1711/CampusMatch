@@ -20,6 +20,11 @@ public class UserProfile implements Serializable {
     private List<String> customPhotoUriList;
     private boolean isVerified;
 
+    // Study Buddy Mode Fields
+    private String studySubject;
+    private String studyLocation;
+    private String studyGoal;
+
     public UserProfile() {
     }
 
@@ -50,6 +55,13 @@ public class UserProfile implements Serializable {
         this.avatarDrawableRes = avatarDrawableRes;
         this.photoDrawableResList = photoDrawableResList;
         this.isVerified = isVerified;
+    }
+
+    public UserProfile(String id, String name, int age, String location, String school, String major, String bio, List<String> interests, int matchPercentage, int avatarDrawableRes, List<Integer> photoDrawableResList, boolean isVerified, String studySubject, String studyLocation, String studyGoal) {
+        this(id, name, age, location, school, major, bio, interests, matchPercentage, avatarDrawableRes, photoDrawableResList, isVerified);
+        this.studySubject = studySubject;
+        this.studyLocation = studyLocation;
+        this.studyGoal = studyGoal;
     }
 
     public String getId() {
@@ -167,6 +179,30 @@ public class UserProfile implements Serializable {
 
     public void setVerified(boolean verified) {
         isVerified = verified;
+    }
+
+    public String getStudySubject() {
+        return studySubject != null && !studySubject.isEmpty() ? studySubject : "💻 Ôn thi & Làm Đồ án";
+    }
+
+    public void setStudySubject(String studySubject) {
+        this.studySubject = studySubject;
+    }
+
+    public String getStudyLocation() {
+        return studyLocation != null && !studyLocation.isEmpty() ? studyLocation : " Thư viện Trung tâm ĐHQG";
+    }
+
+    public void setStudyLocation(String studyLocation) {
+        this.studyLocation = studyLocation;
+    }
+
+    public String getStudyGoal() {
+        return studyGoal != null && !studyGoal.isEmpty() ? studyGoal : "Săn học bổng GPA 3.6";
+    }
+
+    public void setStudyGoal(String studyGoal) {
+        this.studyGoal = studyGoal;
     }
 
     public String getFormattedNameAge() {
